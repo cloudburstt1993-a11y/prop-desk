@@ -1,4 +1,6 @@
-"""The Book Pressure model.
+"""BookWatch model (v2, backtested on 960 games 2023-2026 of Action Network consensus splits).
+
+Superseded v1 notes kept below for reference.
 
 Idea: when one side of an NFL spread carries so much of the money that the
 sportsbooks would lose a lot if it covers, that side has tended to fail.
@@ -24,8 +26,8 @@ CFG = {
     "primetime_mult": 3.0,     # ESPN BET: prime-time games draw nearly 3x a Sunday-afternoon game
     "spread_share": 0.25,      # share of a game's handle on straight spread bets (assumed)
     "ml_share": 0.15,          # share on straight moneyline bets (assumed)
-    "green_loss": 8_000_000, "green_pct": 80,
-    "yellow_loss": 5_000_000, "yellow_pct": 70,
+    "green_sp": 65, "green_ml": 70,      # home team's share of spread money / moneyline money
+    "yellow_sp": 55, "yellow_ml": 60,
 }
 
 
@@ -59,32 +61,29 @@ def book_result(read, kickoff, market):
 
 
 def classify(read, kickoff):
-    """Traffic-light status for the spread."""
+    """Traffic light for the "public piles on the home team" pattern.
+
+    GREEN  = home team has >= 65% of the spread money AND >= 70% of the moneyline money.
+             Lean: the road team against the spread (the books' side).
+    YELLOW = home team has >= 55% of the spread money and >= 60% of the moneyline money (getting close).
+    RED    = neither.
+    """
     sp = read.get("sp") if read else None
-    if not sp or "home" not in sp or "away" not in sp:
+    ml = read.get("ml") if read else None
+    if not sp or "home" not in sp or "away" not in sp or sp["home"][2] is None:
         return None
-    side = "home" if sp["home"][2] >= sp["away"][2] else "away"
-    other = "away" if side == "home" else "home"
-    pct = sp[side][2]
+    H = sp["home"][2]
+    M = ml["home"][1] if ml and "home" in ml and ml["home"][1] is not None else 0
+    g_sp, g_ml, y_sp, y_ml = CFG["green_sp"], CFG["green_ml"], CFG["yellow_sp"], CFG["yellow_ml"]
+    status = "green" if H >= g_sp and M >= g_ml else "yellow" if H >= y_sp and M >= y_ml else "red"
+    money_side = "home" if sp["home"][2] >= sp["away"][2] else "away"
     res = book_result(read, kickoff, "sp")
-    loss = max(0, -res[side])
-    if loss >= CFG["green_loss"] or pct >= CFG["green_pct"]:
-        status = "green"
-    elif loss >= CFG["yellow_loss"] or pct >= CFG["yellow_pct"]:
-        status = "yellow"
-    else:
-        status = "red"
-    # how many more % points of the money the money side needs to turn green
-    S = res["handle"]
-    p = pay(sp[side][1])
-    f_loss = (CFG["green_loss"] / S + 1) / (p + 1)
-    need = min(CFG["green_pct"], math.ceil(f_loss * 100) if f_loss <= 1 else 101)
-    f_y = (CFG["yellow_loss"] / S + 1) / (p + 1)
-    ycut = min(CFG["yellow_pct"], math.ceil(f_y * 100) if f_y <= 1 else 101, need - 1)
-    return {"status": status, "money_side": side, "lean": other, "money_pct": pct,
-            "bets_pct": sp[side][3], "line": sp[side][0], "odds": sp[side][1],
-            "book_loss": loss, "book_result": res, "green_at_pct": need, "yellow_at_pct": ycut,
-            "points_to_green": max(0, need - pct), "primetime": is_primetime(kickoff)}
+    return {"status": status, "lean": "away", "home_sp": H, "home_ml": M,
+            "need_sp": max(0, g_sp - H), "need_ml": max(0, g_ml - M),
+            "money_side": money_side, "money_pct": sp[money_side][2], "bets_pct": sp[money_side][3],
+            "line": sp["home"][0], "odds": sp["home"][1],
+            "book_loss": max(0, -res["home"]) if res else 0, "book_result": res,
+            "primetime": is_primetime(kickoff)}
 
 
 def last_read_before(game, cutoff=None):
@@ -104,7 +103,7 @@ def saturday_read(game):
 
 
 def grade(game):
-    """Return graded record for a final game, using the last read before kickoff."""
+    """Grade a final game on its last reading before kickoff. result 'book' = home team failed to cover."""
     if not game.get("final"):
         return None
     read = last_read_before(game)
@@ -112,14 +111,9 @@ def grade(game):
     if not c:
         return None
     a, h = game["final"]
-    margin = (h - a) if c["money_side"] == "home" else (a - h)
-    ats = margin + (c["line"] or 0)
-    if ats == 0:
-        result = "push"
-    else:
-        result = "book" if ats < 0 else "money"
+    ats = (h - a) + (c["line"] or 0)
+    result = "push" if ats == 0 else ("book" if ats < 0 else "money")
     sat = saturday_read(game)
     cs = classify(sat, game["kickoff"]) if sat else None
-    return {"status": c["status"], "result": result, "money_side": c["money_side"],
-            "money_pct": c["money_pct"], "line": c["line"], "book_loss": c["book_loss"],
-            "sat_status": cs["status"] if cs else None}
+    return {"status": c["status"], "result": result, "home_sp": c["home_sp"], "home_ml": c["home_ml"],
+            "line": c["line"], "book_loss": c["book_loss"], "sat_status": cs["status"] if cs else None}

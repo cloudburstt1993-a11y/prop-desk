@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import an
 import dk
 import model
 
@@ -87,8 +88,16 @@ def to_read(g, t):
 
 
 def pull(hist, reason):
-    games = dk.fetch("n7days")
     t = iso(now_utc())
+    try:
+        games = an.fetch()
+        for g in games:
+            g["read"]["t"] = t
+    except Exception as e:
+        print("Action Network failed, falling back to DraftKings:", e)
+        games = dk.fetch("n7days")
+        for g in games:
+            g["read"] = dict(to_read(g, t), src="dk")
     for g in games:
         k = game_key(g["away"], g["home"], g["kickoff"])
         rec = hist["games"].setdefault(k, {"away": g["away"], "home": g["home"], "reads": [],
@@ -96,7 +105,7 @@ def pull(hist, reason):
         rec.update(kickoff=g["kickoff"], event_id=g["event_id"])
         if parse_iso(g["kickoff"]) <= now_utc():
             continue  # live in-game numbers are not used
-        rec["reads"].append(to_read(g, t))
+        rec["reads"].append(g["read"])
         if len(rec["reads"]) > MAX_READS:
             rec["reads"] = rec["reads"][:1] + rec["reads"][-(MAX_READS - 1):]
     hist["meta"].update(last_pull=t, last_reason=reason)
@@ -205,8 +214,7 @@ def build_board(hist):
             "ml_result": model.book_result(latest, g["kickoff"], "ml"),
             "started": parse_iso(g["kickoff"]) <= now,
             "early": parse_iso(g["kickoff"]) - now > timedelta(hours=30),
-            "trend": [[r["t"], r["sp"][c["money_side"]][2]] for r in g["reads"][-24:]
-                      if c and r.get("sp") and c["money_side"] in r["sp"]],
+            "trend": [[r["t"], r["sp"]["home"][2]] for r in g["reads"][-24:] if r.get("sp") and "home" in r["sp"]],
         })
     order = {"green": 0, "yellow": 1, "red": 2, None: 3}
     out.sort(key=lambda x: (x["kickoff"], order[(x["model"] or {}).get("status")]))
@@ -245,7 +253,7 @@ def build_record(hist, launched):
         "live": {s: tally(by(s, True)) for s in ("green", "yellow", "red")},
         "backtest": {s: tally(by(s, False)) for s in ("green", "yellow", "red")},
         "weeks": sorted(weeks.values(), key=lambda w: w["week_of"]),
-        "games": rows,
+        "games": rows[:250],
         "launched": launched,
     }
 

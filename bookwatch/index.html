@@ -152,50 +152,50 @@ function home(){
   const now = B.games.filter(x => x.model && !x.started);
   const near = now.filter(x => !x.early), nG = near.filter(x => x.model.status === "green").length, nY = near.filter(x => x.model.status === "yellow").length, nE = now.length - near.length;
   return `
-  <h1>When the sportsbooks have the most to lose, who usually wins?</h1>
-  <p class="dim">BookWatch tracks where the public's money is on every NFL game and estimates how much the sportsbooks would lose if that money is right. When the books' risk gets big enough, the game turns <b class="good">green</b>, and the model leans the other way, with the books.</p>
+  <h1>When the public piles onto the home team, the books usually win.</h1>
+  <p class="dim">BookWatch tracks where the public's money is on every NFL game. When the public has loaded up on the <b>home team</b> against the spread <i>and</i> on the moneyline, the game turns <b class="good">green</b> and the model leans the other way, with the books. Tested on 960 games from 2023 through this week.</p>
   ${now.length ? `<p><button class="cta" onclick="go('board')">This week: ${nG} green, ${nY} yellow${nE ? ` (+${nE} early reads)` : ""} →</button></p>` : ""}
 
   <h2>Season to date</h2>
   <div class="cards">
     <div class="stat g"><div class="k"><span class="dot g"></span>Green games</div><div class="v">${recLine(g)}</div>
-      <div class="s">The books' side won ${pct(g)} · ${g.units >= 0 ? "+" : ""}${g.units} units betting the lean at −110</div></div>
+      <div class="s">Home team failed to cover ${pct(g)} · ${g.units >= 0 ? "+" : ""}${g.units} units betting the lean at −110</div></div>
     <div class="stat y"><div class="k"><span class="dot y"></span>Yellow games</div><div class="v">${recLine(S.yellow)}</div>
-      <div class="s">The books' side won ${pct(S.yellow)}: about a coin flip</div></div>
+      <div class="s">Home team failed to cover ${pct(S.yellow)}. Not a lean: moderate home money has actually done well</div></div>
     <div class="stat r"><div class="k"><span class="dot r"></span>Red games</div><div class="v">${recLine(S.red)}</div>
-      <div class="s">The books' side won ${pct(S.red)}: the money side covered more often</div></div>
+      <div class="s">Home team failed to cover ${pct(S.red)}: a coin flip</div></div>
   </div>
-  <p class="small dim">Record = books' side wins vs. money-side wins against the spread, pushes left out. Weeks 1-12 are a backtest on DraftKings readings collected before this site existed (green ${recLine(K.green)}). Games since launch: green ${recLine(live)}${live.games ? " (" + live.pct + "%)" : ", none graded yet"}. The live record is the real test.</p>
+  <p class="small dim">Record = home team failed to cover vs. covered, using the consensus line at kickoff; pushes left out. 2023 to Week 12 of 2026 is a backtest on Action Network's closing consensus numbers (green ${recLine(K.green)}). Games since launch: green ${recLine(live)}${live.games ? " (" + live.pct + "%)" : ", none graded yet"}. The live record is the real test.</p>
 
   <div class="panel warn">
     <b>Understand the risk before you use this</b>
     <ul style="margin:8px 0 0;padding-left:18px">
-      <li>You need to win <b>52.4%</b> of −110 bets just to break even. Green has hit ${pct(g)} on only ${g.games} games, so roughly 1 in 3 green leans still loses.</li>
-      <li>The green cutoffs ($8M / 80%) were picked after looking at this season's results. A shuffle test puts about a <b>1-in-7 chance</b> on a result this good being luck. That's encouraging, not proof.</li>
-      <li>We also tested 23,000+ combinations of data points to find something better, and none held up (see Research). That's why the model is kept this simple.</li>
+      <li>You need to win <b>52.4%</b> of −110 bets just to break even. Green has hit ${pct(g)} over ${g.games} games and beat break-even in all four seasons, but about 2 in 5 green leans still lose.</li>
+      <li>It was picked out of 1,740 rules tested. Random data produces a few rules this consistent too, so treat it as <b>the strongest candidate, not proof</b>. The live record is the real test.</li>
+      <li>On its own, lopsided public money is a coin flip: 70%+ of the spread money went 152-152 over four seasons. No combination came anywhere near 80-90% on games it hadn't seen (see Research).</li>
       <li>The dollar figures are estimates, and parlays aren't counted. This is research, not a betting service. 21+. Gambling problem? Call 1-800-GAMBLER.</li>
     </ul>
   </div>
 
   <h2>How the model works</h2>
   <div class="panel"><ol class="steps">
-    <li><b>Pull the public betting numbers</b><span class="dim">For every NFL game, DraftKings publishes what % of the money (handle) and what % of the bets (tickets) are on each side. BookWatch reads them Saturday and Sunday at 8 AM Mountain, about an hour before every kickoff, and every few hours in between.</span></li>
-    <li><b>Find the money side</b><span class="dim">The side of the point spread with the bigger share of dollars is the "money side." The other side is the "book's side."</span></li>
-    <li><b>Turn percentages into dollars</b><span class="dim">About $${(C.avg_sunday_game_handle/1e6).toFixed(0)}M is bet at legal US books on a typical Sunday-afternoon game and about ${C.primetime_mult}× that in prime time. Roughly ${C.spread_share*100}% of that is straight spread bets. With the money split, that estimates what the books lose if the money side covers:<br><code>loss = money% × handle × payout − (100% − money%) × handle</code></span></li>
+    <li><b>Pull the public betting numbers</b><span class="dim">For every NFL game, Action Network publishes the consensus % of money (handle) and % of bets (tickets) on each side, across major sportsbooks. That's the same source the model was tested on. BookWatch reads them Saturday and Sunday at 8 AM Mountain, about an hour before every kickoff, and every few hours in between.</span></li>
+    <li><b>Check two numbers for the home team</b><span class="dim">Its share of the <b>spread</b> money and its share of the <b>moneyline</b> money. When the public is all-in on the home team in both markets, the books are most exposed on that team.</span></li>
     <li><b>Color the game</b><span class="dim">
-      <span class="dot g"></span><b style="display:inline">Green</b>: books lose $${C.green_loss/1e6}M+ if the money side covers, or ${C.green_pct}%+ of the money is on one side. The lean is the book's side.<br>
-      <span class="dot y"></span><b style="display:inline">Yellow</b>: $${C.yellow_loss/1e6}M+ or ${C.yellow_pct}%+. One push of late money from green. Each card shows how much more money it needs.<br>
+      <span class="dot g"></span><b style="display:inline">Green</b>: home team has ${C.green_sp}%+ of the spread money <i>and</i> ${C.green_ml}%+ of the moneyline money. Lean: the road team against the spread.<br>
+      <span class="dot y"></span><b style="display:inline">Yellow</b>: home team has ${C.yellow_sp}%+ spread and ${C.yellow_ml}%+ moneyline money. Close: watch for late money. Each card shows how many points it still needs.<br>
       <span class="dot r"></span><b style="display:inline">Red</b>: neither. No lean.</span></li>
+    <li><b>Dollars at risk (context)</b><span class="dim">Each card also estimates what the books win or lose under each result: about $${(C.avg_sunday_game_handle/1e6).toFixed(0)}M is bet at legal US books on a Sunday-afternoon game, ${C.primetime_mult}× in prime time, ${C.spread_share*100}% of it on the straight spread. On its own this didn't predict results over four seasons ($8M+ went 109-99).</span></li>
     <li><b>Grade it honestly</b><span class="dim">Each game is graded on its last reading before kickoff, against that reading's spread. Results update automatically after every game.</span></li>
   </ol></div>
-  <div class="foot">Data: DraftKings Network public betting splits (all DraftKings states combined), ESPN and nflverse scores. Spread only: the moneyline and total are shown for context but aren't part of the model. Built by Dillon Hardy · <a href="https://github.com/${REPO}/tree/main/bookwatch">source code</a></div>`;
+  <div class="foot">Data: Action Network consensus public betting splits (DraftKings as a backup), ESPN and nflverse scores. Spread only: the moneyline and total are shown for context but aren't part of the model. Built by Dillon Hardy · <a href="https://github.com/${REPO}/tree/main/bookwatch">source code</a></div>`;
 }
 
 // ---------------------------------------------------------------- BOARD
 function bar(v, c){ return `<div class="bar"><div style="width:${v}%;background:${c}"></div></div>`; }
 function teamRow(g, side){
   const r = g.latest, sp = r.sp && r.sp[side], ml = r.ml && r.ml[side], M = g.model;
-  const isMoney = M && M.money_side === side, isBook = M && M.lean === side && M.status === "green";
+  const isMoney = M && M.money_side === side, isBook = M && side === "away" && M.status === "green";
   return `<div class="team">
     <div class="tn">${esc(g[side])}${side === "home" ? '<span class="dim small">home</span>' : ""}
       ${isMoney ? '<span class="tag">Money side</span>' : ""}${isBook ? '<span class="tag bk">Lean</span>' : ""}</div>
@@ -206,25 +206,23 @@ function teamRow(g, side){
   </div>`;
 }
 function meter(M){
-  // map money% (50-100) onto the bar so red/yellow/green line up with the cutoffs: green starts at M.green_at_pct
-  const g = Math.max(52, Math.min(M.green_at_pct, 80)), y = Math.max(51, Math.min(M.yellow_at_pct ?? 70, g - 1));
-  const pos = p => p <= y ? (p - 50) / Math.max(1, y - 50) * 50 : p <= g ? 50 + (p - y) / Math.max(1, g - y) * 20 : 70 + Math.min(1, (p - g) / Math.max(1, 100 - g)) * 30;
-  return `<div class="meter"><div class="track"><div class="pin" style="left:calc(${Math.max(0, Math.min(100, pos(M.money_pct)))}% - 2px)"></div></div>
-    <div class="lab"><span>50%</span><span>yellow ${y}%</span><span>green ${g}%</span><span>100%</span></div></div>`;
+  const C = B.meta.config;
+  const row = (lab, v, y, g) => `<div class="bars" style="grid-template-columns:96px 1fr 38px;margin:3px 0"><span>${lab}</span><div class="bar" style="background:linear-gradient(90deg,rgba(239,90,80,.35) 0 ${y}%,rgba(242,182,50,.35) ${y}% ${g}%,rgba(47,191,113,.35) ${g}% 100%)"><div style="width:${v}%;background:var(--text);opacity:.85"></div></div><span class="pct">${v}%</span></div>`;
+  return `<div class="meter">${row("Home spread $", M.home_sp, C.yellow_sp, C.green_sp)}${row("Home ML $", M.home_ml, C.yellow_ml, C.green_ml)}</div>`;
 }
 function verdict(g){
   const M = g.model; if (!M) return "";
-  const money = nick(g[M.money_side]), lean = nick(g[M.lean]);
-  const sp = g.latest.sp[M.lean];
-  const early = g.early ? " <span class=\"dim\">(early read)</span>" : "";
-  if (M.status === "green") return `<div class="verdict"><b>Lean: ${esc(lean)} ${line(sp[0])}.</b>${early} ${M.money_pct}% of the spread money is on the ${esc(money)}; books lose about <b>${usd(M.book_loss)}</b> if the ${esc(money)} cover.</div>`;
-  if (M.status === "yellow") return `<div class="verdict">Close.${early} ${M.money_pct}% of the money is on the ${esc(money)}; <b>${M.points_to_green} more point${M.points_to_green === 1 ? "" : "s"}</b> (to ${M.green_at_pct}%) turns this green. Books would lose ${usd(M.book_loss)} right now.</div>`;
-  return `<div class="verdict dim">Not close.${early} ${M.money_pct}% of the money is on the ${esc(money)}; green needs ${M.green_at_pct}%.</div>`;
+  const home = nick(g.home), road = nick(g.away), sp = g.latest.sp.away;
+  const early = g.early ? ' <span class="dim">(early read)</span>' : "";
+  if (M.status === "green") return `<div class="verdict"><b>Lean: ${esc(road)} ${line(sp[0])}.</b>${early} The public is loaded on the ${esc(home)}: ${M.home_sp}% of spread money and ${M.home_ml}% of moneyline money.</div>`;
+  const need = [M.need_sp ? `${M.need_sp} more pts of spread money` : "", M.need_ml ? `${M.need_ml} more pts of moneyline money` : ""].filter(Boolean).join(" and ");
+  if (M.status === "yellow") return `<div class="verdict">Close.${early} The ${esc(home)} (home) need <b>${need}</b> to turn green.</div>`;
+  return `<div class="verdict dim">No lean.${early} Home ${esc(home)}: ${M.home_sp}% of spread money, ${M.home_ml}% of moneyline money.</div>`;
 }
 function card(g){
   const M = g.model, st = M ? M.status : "red";
   const S = g.sat_model;
-  const satTxt = S ? `<div class="small dim" style="margin-top:4px">Saturday 8 AM: ${S.status} (${S.money_pct}% on ${esc(nick(g[S.money_side]))}) → now ${st}</div>` : "";
+  const satTxt = S ? `<div class="small dim" style="margin-top:4px">Saturday 8 AM: ${S.status} (home ${S.home_sp}% / ${S.home_ml}%) → now ${st}</div>` : "";
   const ml = g.ml_result;
   return `<div class="card ${st}">
     <div class="ch"><span>${kick(g.kickoff)}${M && M.primetime ? " · prime time" : ""}${g.started ? " · <b>in progress</b>" : ""}</span><span class="badge ${st}">${g.early ? "early " : ""}${st}</span></div>
@@ -232,7 +230,7 @@ function card(g){
     ${verdict(g)}${M ? meter(M) : ""}
     ${teamRow(g, "away")}${teamRow(g, "home")}
     ${M ? `<div style="margin-top:6px;border-top:1px solid var(--line);padding-top:6px">
-      <div class="money"><span class="dim">Spread: est. ${usd(M.book_result.handle)} bet</span><span></span></div>
+      <div class="money"><span class="dim">Spread: est. ${usd(M.book_result.handle)} bet (context only)</span><span></span></div>
       <div class="money"><span>If ${esc(nick(g.away))} cover</span><span class="${M.book_result.away < 0 ? "neg" : "pos"}">Books ${signed(M.book_result.away)}</span></div>
       <div class="money"><span>If ${esc(nick(g.home))} cover</span><span class="${M.book_result.home < 0 ? "neg" : "pos"}">Books ${signed(M.book_result.home)}</span></div></div>` : ""}
     ${satTxt}
@@ -241,7 +239,7 @@ function card(g){
       <table>
       ${g.latest.ml ? `<tr><td colspan="3" class="dim">Moneyline${ml ? ` · est. ${usd(ml.handle)} bet` : ""}</td></tr>` + ["away","home"].map(s => g.latest.ml[s] ? `<tr><td>${esc(nick(g[s]))} ${odds(g.latest.ml[s][0])}</td><td class="n">${g.latest.ml[s][1]}% $ · ${g.latest.ml[s][2]}% bets</td><td class="n ${ml && ml[s] < 0 ? "bad" : "good"}">${ml ? "Books " + signed(ml[s]) : ""}</td></tr>` : "").join("") : ""}
       ${g.latest.tot ? `<tr><td colspan="3" class="dim">Total</td></tr>` + ["over","under"].map(s => g.latest.tot[s] ? `<tr><td>${s === "over" ? "Over" : "Under"} ${g.latest.tot[s][0]}</td><td class="n">${g.latest.tot[s][2]}% $ · ${g.latest.tot[s][3]}% bets</td><td></td></tr>` : "").join("") : ""}
-      ${M && g.first && g.first.sp ? `<tr><td colspan="3" class="dim">First read ${when(g.first.t)}: ${esc(nick(g[M.money_side]))} ${line(g.first.sp[M.money_side][0])} with ${g.first.sp[M.money_side][2]}% of the money</td></tr>` : ""}
+      ${g.first && g.first.sp ? `<tr><td colspan="3" class="dim">First read ${when(g.first.t)}: home ${line(g.first.sp.home[0])} with ${g.first.sp.home[2]}% of the spread money</td></tr>` : ""}
       </table>
     </details>
     <div class="small dim" style="margin-top:4px">Updated ${ago(g.read_at)}</div>
@@ -262,22 +260,22 @@ function board(){
     if (d !== day){ if (open) h += "</div>"; h += `<div class="day">${d}</div><div class="grid">`; day = d; open = true; }
     h += card(g);
   }
-  return h + (open ? "</div>" : "") + `<div class="foot">Green = books lose $${B.meta.config.green_loss/1e6}M+ or ${B.meta.config.green_pct}%+ of the money on one side. Yellow = $${B.meta.config.yellow_loss/1e6}M+ or ${B.meta.config.yellow_pct}%+. The meter shows the money side's % of the money against where green starts for that game (bigger games turn green sooner). Dollar figures are estimates for all legal US books, using DraftKings' split.</div>`;
+  return h + (open ? "</div>" : "") + `<div class="foot">Green = home team has ${B.meta.config.green_sp}%+ of the spread money and ${B.meta.config.green_ml}%+ of the moneyline money. Yellow = ${B.meta.config.yellow_sp}%+ and ${B.meta.config.yellow_ml}%+. The two bars show the home team's share; the shading marks red, yellow and green. Dollar figures are estimates for all legal US books.</div>`;
 }
 
 // ---------------------------------------------------------------- RESULTS
 function results(){
   const S = REC.season;
   const row = (k, t) => `<tr><td style="white-space:nowrap"><span class="dot ${k[0]}"></span>${k[0].toUpperCase() + k.slice(1)}</td><td class="n">${t.book}-${t.money}</td><td class="n ${t.pct > 52.4 ? "good" : "bad"}">${t.pct ?? "–"}%</td><td class="n ${t.units >= 0 ? "good" : "bad"}">${t.units >= 0 ? "+" : ""}${t.units}</td></tr>`;
-  const tbl = (T, title, note) => `<div class="panel"><h3 style="margin:0 0 4px">${title}</h3><p class="small dim">${note}</p>${["green","yellow","red"].some(k => T[k].games) ? `<table><tr><th>Color</th><th class="n">Books–Money</th><th class="n">Books %</th><th class="n">Units*</th></tr>${["green","yellow","red"].map(k => row(k, T[k])).join("")}</table>` : `<p class="dim" style="margin:0">No games graded yet. The first live games are graded a few hours after they end.</p>`}</div>`;
+  const tbl = (T, title, note) => `<div class="panel"><h3 style="margin:0 0 4px">${title}</h3><p class="small dim">${note}</p>${["green","yellow","red"].some(k => T[k].games) ? `<table><tr><th>Color</th><th class="n">Missed–Covered</th><th class="n">Home missed</th><th class="n">Units*</th></tr>${["green","yellow","red"].map(k => row(k, T[k])).join("")}</table>` : `<p class="dim" style="margin:0">No games graded yet. The first live games are graded a few hours after they end.</p>`}</div>`;
   let h = tbl(S, "Whole season", "Backtest weeks plus live games.") + tbl(REC.live, "Live since launch", `Games graded after BookWatch went live (${when(REC.launched)}).`);
-  if (REC.weeks.length) h += `<div class="panel"><h3 style="margin:0 0 6px">Green games by week</h3><table><tr><th>Week of</th><th class="n">Books-Money</th></tr>${REC.weeks.slice().reverse().map(w => `<tr><td>${new Date(w.week_of + "T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}</td><td class="n">${w.book}-${w.money}</td></tr>`).join("")}</table></div>`;
-  h += `<div class="panel"><h3 style="margin:0 0 6px">Every graded game</h3><table><tr><th>Game</th><th>Color</th><th>Money side</th><th>Result</th></tr>
+  if (REC.weeks.length) h += `<div class="panel"><h3 style="margin:0 0 6px">Green games by week</h3><table><tr><th>Week of</th><th class="n">Missed–Covered</th></tr>${REC.weeks.slice().reverse().map(w => `<tr><td>${new Date(w.week_of + "T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}</td><td class="n">${w.book}-${w.money}</td></tr>`).join("")}</table></div>`;
+  h += `<div class="panel"><h3 style="margin:0 0 6px">Every graded game</h3><table><tr><th>Game</th><th>Color</th><th>Home team</th><th>Result</th></tr>
   ${REC.games.slice(0, 150).map(r => `<tr><td>${esc(nick(r.away))} @ ${esc(nick(r.home))}<div class="small dim">${dayName(r.kickoff)} · ${r.score[0]}-${r.score[1]}${r.live ? " · live" : ""}</div></td>
     <td><span class="badge ${r.status}">${r.status}</span></td>
-    <td>${esc(nick(r[r.money_side]))} ${line(r.line)}<div class="small dim">${r.money_pct}% · risk ${usd(r.book_loss)}</div></td>
-    <td class="${r.result === "book" ? "good" : r.result === "money" ? "bad" : ""}">${r.result === "book" ? "Books won" : r.result === "money" ? "Money won" : "Push"}</td></tr>`).join("")}</table>
-  <p class="small dim" style="margin-top:8px">*Units = profit betting 1 unit on the book's side at −110 in every game of that color. Only green games are leans; yellow and red are shown for comparison.</p></div>`;
+    <td>${esc(nick(r.home))} ${line(r.line)}<div class="small dim">home ${r.home_sp}% spread / ${r.home_ml}% ML</div></td>
+    <td class="${r.result === "book" ? "good" : r.result === "money" ? "bad" : ""}">${r.result === "book" ? "Home missed" : r.result === "money" ? "Home covered" : "Push"}</td></tr>`).join("")}</table>
+  <p class="small dim" style="margin-top:8px">*Units = profit betting 1 unit on the road team at −110 in every game of that color. Only green games are leans; yellow and red are shown for comparison. Showing the latest 150 games.</p></div>`;
   return h;
 }
 
@@ -286,9 +284,16 @@ function research(){
   const R = RES;
   const scan = rows => `<table><tr><th>Books' est. loss</th><th class="n">Games</th><th class="n">Money side</th><th class="n">Books won</th></tr>${rows.filter(r => r.threshold >= 2e6).map(r => `<tr><td>$${r.threshold/1e6}M or more</td><td class="n">${r.games}</td><td class="n">${r.record}</td><td class="n ${r.books_won_pct > 55 ? "good" : ""}">${r.books_won_pct}%</td></tr>`).join("")}</table>`;
   const band = rows => `<table><tr><th>Money on one side</th><th class="n">Games</th><th class="n">Won game</th><th class="n">Odds said</th><th class="n">ATS</th></tr>${rows.map(r => `<tr><td>${r.band}</td><td class="n">${r.games}</td><td class="n">${r.su_pct}%</td><td class="n">${r.su_expected}%</td><td class="n">${r.ats}</td></tr>`).join("")}</table>`;
-  return `
-  <h1>What we tested</h1>
-  <p class="dim">The question: when the public piles money onto one side, do the books come out ahead more than chance would allow? Everything below uses 2026 Weeks 1-12 (106 graded spreads) plus three seasons of results.</p>
+  const V = R.v2, C = B.meta.config, t3 = (rows, h) => `<table><tr><th>${h}</th><th class="n">Missed–covered</th><th class="n">Books won</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("")}</table>`;
+  return `<h1>What 960 games say</h1>
+  <p class="dim">Action Network consensus splits for every game ${V.seasons}, joined to official results. Closing lines matched nflverse's within a point on 953 of 960 games.</p>
+  <div class="panel"><h3 style="margin:0 0 4px">Lopsided money alone is a coin flip</h3>${t3(V.money_levels, "Spread money on one side")}<div style="height:10px"></div>${t3(V.exposure_levels, "Books' est. loss if it covers")}</div>
+  <div class="panel"><h3 style="margin:0 0 4px">The green signal: public loaded on the home team</h3><p class="small dim">Home team with ${C.green_sp}%+ of spread money and ${C.green_ml}%+ of moneyline money. Home team against the spread, by season (missed–covered):</p><table>${V.green_by_season.map(x => `<tr><td>${x[0]}</td><td class="n">${x[1]}</td></tr>`).join("")}</table><p class="small dim" style="margin-top:8px">${esc(V.consistency)}</p></div>
+  <div class="panel"><h3 style="margin:0 0 4px">Searching for 80-90%</h3><p>${esc(V.search)}</p></div>
+  <div class="panel"><h3 style="margin:0 0 4px">Moneyline</h3><p>${esc(V.ml)}</p></div>
+  <h2>Earlier study: DraftKings, 2026 only</h2>
+  <p class="dim">The first version of the model, built on 106 DraftKings games from 2026. The bigger dataset above didn't confirm it, so it was replaced.</p>
+
 
   <div class="panel"><h3 style="margin:0 0 4px">1. Dollars at risk: the model's core</h3>
   <p class="small dim">Last DraftKings reading before kickoff, turned into estimated book loss. Luck check: p = ${R.exposure_close_p} (about 1 in 7).</p>${scan(R.exposure_close)}

@@ -535,6 +535,10 @@
  ],
  "sources": [
   [
+   "Action Network public betting data (consensus % of money and tickets, 2023-2026)",
+   "https://www.actionnetwork.com/nfl/public-betting"
+  ],
+  [
    "AGA: $29.5B legal NFL wagering estimate for 2026",
    "https://www.americangaming.org/aga-estimates-29-5-billion-in-legal-nfl-wagering-flat-year-over-year-growth-as-backdoor-sports-betting-on-prediction-markets-explodes/"
   ],
@@ -566,5 +570,79 @@
    "line-room: 2026 DraftKings split history",
    "https://github.com/webberleyjake-droid/line-room"
   ]
- ]
+ ],
+ "v2": {
+  "games": 960,
+  "seasons": "2023-2026 (through Week 12)",
+  "money_levels": [
+   [
+    "50%+",
+    "469-472",
+    "49.8%"
+   ],
+   [
+    "60%+",
+    "305-302",
+    "50.2%"
+   ],
+   [
+    "70%+",
+    "152-152",
+    "50.0%"
+   ],
+   [
+    "80%+",
+    "52-53",
+    "49.5%"
+   ],
+   [
+    "85%+",
+    "22-22",
+    "50.0%"
+   ]
+  ],
+  "exposure_levels": [
+   [
+    "$4M+",
+    "240-239",
+    "50.1%"
+   ],
+   [
+    "$8M+",
+    "109-99",
+    "52.4%"
+   ],
+   [
+    "$12M+",
+    "49-46",
+    "51.6%"
+   ],
+   [
+    "$16M+",
+    "27-31",
+    "46.6%"
+   ]
+  ],
+  "green_by_season": [
+   [
+    "2023",
+    "15-10"
+   ],
+   [
+    "2024",
+    "25-15"
+   ],
+   [
+    "2025",
+    "18-13"
+   ],
+   [
+    "2026",
+    "13-9"
+   ]
+  ],
+  "ml": "When 80%+ of moneyline money was on one team (439 games), that team won 73.1% vs. the 68.6% its odds implied. Backing it made money in 2023 (+17.7%) and 2024 (+11.7%) but lost in 2025 (-9.7%).",
+  "search": "2,929 pattern combinations were found on 2023-24 and checked on 2025: 7 held up, fewer than random data produces (median 23). Machine-learning models trained on other seasons were no better than a coin flip on new ones (gradient boosting top-10% picks ranged 47-66% depending on settings; random forest 47%).",
+  "consistency": "12 of 1,740 rules beat break-even (52.4%) in all four seasons. Random outcomes produce about 19, so none is proven. The most consistent, 'public piles on the home team', is the site's green signal, tracked live."
+ }
 }
