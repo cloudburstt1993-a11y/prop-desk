@@ -1,0 +1,40 @@
+name: BookWatch
+
+# Every 30 minutes. update.py decides whether to pull DraftKings:
+# Sat/Sun 8 AM Mountain, ~1 hour before each kickoff, and every 3 hours otherwise (6 AM-11 PM MT).
+# Run it by hand (Actions -> BookWatch -> Run workflow) to force a fresh pull.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bookwatch
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull splits, grade games, rebuild data
+        working-directory: bookwatch/pipeline
+        run: python3 update.py ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bookwatch/data
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "BookWatch data $(TZ=America/Denver date '+%Y-%m-%d %H:%M') MT"
+          for i in 1 2 3 4; do git push && break; sleep $((2**i)); git pull --rebase; done

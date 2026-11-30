@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BookWatch · Where the books have the most to lose</title>
+<meta name="description" content="NFL public money tracker: flags games where sportsbooks stand to lose the most on the spread.">
+<style>
+:root{--bg:#0b0f14;--panel:#141a22;--panel2:#1b2330;--line:#263040;--text:#e8eef5;--dim:#8d9aab;
+--green:#2fbf71;--yellow:#f2b632;--red:#ef5a50;--money:#f2b632;--tix:#5aa9ff;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}
+a{color:#7cc4ff}
+header{position:sticky;top:0;z-index:5;background:rgba(11,15,20,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto;padding:12px 16px 0}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.4px}
+.brand span{color:var(--green)}
+.upd{margin-left:auto;color:var(--dim);font-size:12px;text-align:right;line-height:1.3}
+#refresh{background:var(--text);color:var(--bg);border:0;border-radius:10px;padding:8px 13px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+#refresh:disabled{opacity:.5}
+nav{display:flex;gap:2px;max-width:1100px;margin:6px auto 0;padding:0 10px;overflow-x:auto}
+nav button{background:none;border:0;color:var(--dim);padding:10px 11px;border-bottom:2px solid transparent;font:inherit;font-weight:650;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--text);border-color:var(--green)}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 70px}
+h1{font-size:26px;line-height:1.2;margin:4px 0 8px;letter-spacing:-.5px}
+h2{font-size:18px;margin:26px 0 10px}
+p{margin:0 0 10px}
+.dim{color:var(--dim)} .small{font-size:12.5px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;margin-bottom:12px;overflow-x:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;border-top:4px solid var(--line)}
+.stat.g{border-top-color:var(--green)} .stat.y{border-top-color:var(--yellow)} .stat.r{border-top-color:var(--red)}
+.stat .k{font-size:12px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.stat .v{font-size:30px;font-weight:800;letter-spacing:-.5px;margin:2px 0}
+.stat .s{font-size:12.5px;color:var(--dim)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.dot.g{background:var(--green)} .dot.y{background:var(--yellow)} .dot.r{background:var(--red)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{position:relative;padding:0 0 14px 40px}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13px}
+.steps b{display:block}
+.warn{border-left:4px solid var(--yellow)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.day{font-size:12.5px;font-weight:800;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin:18px 2px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:var(--r);padding:13px 14px 10px}
+.card.green{border-left-color:var(--green);background:linear-gradient(90deg,rgba(47,191,113,.09),var(--panel) 45%)}
+.card.yellow{border-left-color:var(--yellow)}
+.card.red{border-left-color:var(--red)}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--dim)}
+.badge{font-size:11px;font-weight:900;padding:3px 8px;border-radius:6px;letter-spacing:.4px;text-transform:uppercase}
+.badge.green{background:rgba(47,191,113,.18);color:var(--green)} .badge.yellow{background:rgba(242,182,50,.16);color:var(--yellow)} .badge.red{background:rgba(239,90,80,.14);color:var(--red)}
+.match{font-weight:800;font-size:16.5px;margin:6px 0 2px}
+.verdict{font-size:13.5px;margin:4px 0 8px;padding:8px 10px;border-radius:9px;background:var(--panel2)}
+.verdict b{color:var(--text)}
+.team{display:grid;grid-template-columns:1fr auto;gap:1px 10px;padding:7px 0;border-top:1px solid var(--line)}
+.tn{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;text-transform:uppercase;letter-spacing:.3px;background:rgba(242,182,50,.14);color:var(--money)}
+.tag.bk{background:rgba(47,191,113,.15);color:var(--green)}
+.num{font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.bars{grid-column:1/3;display:grid;grid-template-columns:54px 1fr 38px;gap:3px 8px;align-items:center;font-size:12px;color:var(--dim)}
+.bar{height:7px;background:var(--panel2);border-radius:4px;overflow:hidden}.bar>div{height:100%;border-radius:4px}
+.pct{text-align:right;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.meter{margin:8px 0 2px}
+.meter .track{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--red) 0 50%,var(--yellow) 50% 70%,var(--green) 70% 100%);opacity:.85}
+.meter .pin{position:absolute;top:-4px;width:4px;height:18px;background:var(--text);border-radius:2px;box-shadow:0 0 0 2px var(--bg)}
+.meter .lab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-top:3px}
+.money{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0}
+.neg{color:var(--red);font-weight:700} .pos{color:var(--green);font-weight:700}
+details{margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
+summary{cursor:pointer;color:var(--dim);font-size:12.5px;font-weight:650;padding:5px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--dim);font-weight:650;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;padding:6px;border-bottom:1px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.good{color:var(--green)} .bad{color:var(--red)}
+.msg{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;color:var(--dim)}
+.foot{color:var(--dim);font-size:11.5px;margin-top:28px;line-height:1.55}
+.cta{display:inline-block;margin-top:6px;background:var(--green);color:#03140a;font-weight:800;border-radius:10px;padding:9px 14px;text-decoration:none;border:0;font:inherit;cursor:pointer}
+@media (max-width:560px){.upd{display:none}#updm{display:block}.grid{grid-template-columns:1fr}h1{font-size:23px}}
+#updm{display:none;color:var(--dim);font-size:12px;margin:-4px 0 12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">Book<span>Watch</span></div>
+    <div class="upd" id="upd"></div>
+    <button id="refresh" onclick="loadAll(true)">Refresh</button>
+  </div>
+  <nav>
+    <button data-tab="home" class="on">How it works</button>
+    <button data-tab="board">This week</button>
+    <button data-tab="results">Results</button>
+    <button data-tab="research">Research</button>
+  </nav>
+</header>
+<main id="main"><div class="msg">Loading the latest numbers…</div></main>
+
+<script>
+const REPO = "cloudburstt1993-a11y/prop-desk", PATH = "bookwatch/data/";
+const TZ = "America/Denver";
+let tab = location.hash.slice(1) || "home", filter = "all", B = null, REC = null, RES = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const odds = o => o == null ? "–" : (o > 0 ? "+" + o : "" + o);
+const line = l => l == null ? "" : (l > 0 ? "+" + l : "" + l);
+const nick = t => t.split(" ").pop();
+const usd = v => { const a = Math.abs(v); return (a >= 1e6 ? "$" + (a/1e6).toFixed(1) + "M" : "$" + Math.round(a/1e3) + "K"); };
+const signed = v => (v < 0 ? "−" : "+") + usd(v);
+const when = iso => new Date(iso).toLocaleString("en-US",{timeZone:TZ,weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+const dayName = iso => new Date(iso).toLocaleDateString("en-US",{timeZone:TZ,weekday:"long",month:"short",day:"numeric"});
+const kick = iso => new Date(iso).toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"}) + " MT";
+const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m/60) + " hr ago" : Math.round(m/1440) + " days ago"; };
+const STATUS = {green:"Green: book pressure", yellow:"Yellow: getting close", red:"Red: not close"};
+
+async function getJSON(name, ref){
+  const urls = ref ? [`https://raw.githubusercontent.com/${REPO}/${ref}/${PATH}${name}`] : [];
+  urls.push(`data/${name}?v=${Date.now()}`, `https://raw.githubusercontent.com/${REPO}/main/${PATH}${name}`);
+  for (const u of urls){ try { const r = await fetch(u, {cache:"no-store"}); if (r.ok) return await r.json(); } catch(e){} }
+  throw new Error("Couldn't load " + name);
+}
+async function loadAll(btn){
+  const b = $("#refresh"); b.disabled = true; b.textContent = "Loading…";
+  let ref = null;
+  try { const r = await fetch(`https://api.github.com/repos/${REPO}/commits/main`, {cache:"no-store"}); if (r.ok) ref = (await r.json()).sha; } catch(e){}
+  try {
+    [B, REC, RES] = await Promise.all([getJSON("board.json", ref), getJSON("record.json", ref), RES ? RES : getJSON("research.json", ref)]);
+  } catch(e){ $("#main").innerHTML = `<div class="msg">Couldn't load the data. Try again in a minute.</div>`; }
+  b.disabled = false; b.textContent = "Refresh";
+  status(); render();
+}
+function status(){
+  if (!B) return;
+  const m = B.meta;
+  const t = `Numbers pulled ${ago(m.last_pull)}<br>Auto-updates Sat & Sun 8 AM MT, before every kickoff, and every 3 hrs`;
+  $("#upd").innerHTML = t;
+  return t;
+}
+document.querySelectorAll("nav button").forEach(b => { b.classList.toggle("on", b.dataset.tab === tab); b.onclick = () => go(b.dataset.tab); });
+function go(t){ tab = t; location.hash = t; document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === t)); render(); window.scrollTo(0,0); }
+
+// ---------------------------------------------------------------- HOME
+function recLine(t){ return t && t.games ? `${t.book}-${t.money}` : "0-0"; }
+function pct(t){ return t && t.games ? t.pct + "%" : "–"; }
+function home(){
+  const S = REC.season, L = REC.live, K = REC.backtest, C = B.meta.config;
+  const g = S.green, live = L.green;
+  const now = B.games.filter(x => x.model && !x.started);
+  const near = now.filter(x => !x.early), nG = near.filter(x => x.model.status === "green").length, nY = near.filter(x => x.model.status === "yellow").length, nE = now.length - near.length;
+  return `
+  <h1>When the sportsbooks have the most to lose, who usually wins?</h1>
+  <p class="dim">BookWatch tracks where the public's money is on every NFL game and estimates how much the sportsbooks would lose if that money is right. When the books' risk gets big enough, the game turns <b class="good">green</b>, and the model leans the other way, with the books.</p>
+  ${now.length ? `<p><button class="cta" onclick="go('board')">This week: ${nG} green, ${nY} yellow${nE ? ` (+${nE} early reads)` : ""} →</button></p>` : ""}
+
+  <h2>Season to date</h2>
+  <div class="cards">
+    <div class="stat g"><div class="k"><span class="dot g"></span>Green games</div><div class="v">${recLine(g)}</div>
+      <div class="s">The books' side won ${pct(g)} · ${g.units >= 0 ? "+" : ""}${g.units} units betting the lean at −110</div></div>
+    <div class="stat y"><div class="k"><span class="dot y"></span>Yellow games</div><div class="v">${recLine(S.yellow)}</div>
+      <div class="s">The books' side won ${pct(S.yellow)}: about a coin flip</div></div>
+    <div class="stat r"><div class="k"><span class="dot r"></span>Red games</div><div class="v">${recLine(S.red)}</div>
+      <div class="s">The books' side won ${pct(S.red)}: the money side covered more often</div></div>
+  </div>
+  <p class="small dim">Record = books' side wins vs. money-side wins against the spread, pushes left out. Weeks 1-12 are a backtest on DraftKings readings collected before this site existed (green ${recLine(K.green)}). Games since launch: green ${recLine(live)}${live.games ? " (" + live.pct + "%)" : ", none graded yet"}. The live record is the real test.</p>
+
+  <div class="panel warn">
+    <b>Understand the risk before you use this</b>
+    <ul style="margin:8px 0 0;padding-left:18px">
+      <li>You need to win <b>52.4%</b> of −110 bets just to break even. Green has hit ${pct(g)} on only ${g.games} games, so roughly 1 in 3 green leans still loses.</li>
+      <li>The green cutoffs ($8M / 80%) were picked after looking at this season's results. A shuffle test puts about a <b>1-in-7 chance</b> on a result this good being luck. That's encouraging, not proof.</li>
+      <li>We also tested 23,000+ combinations of data points to find something better, and none held up (see Research). That's why the model is kept this simple.</li>
+      <li>The dollar figures are estimates, and parlays aren't counted. This is research, not a betting service. 21+. Gambling problem? Call 1-800-GAMBLER.</li>
+    </ul>
+  </div>
+
+  <h2>How the model works</h2>
+  <div class="panel"><ol class="steps">
+    <li><b>Pull the public betting numbers</b><span class="dim">For every NFL game, DraftKings publishes what % of the money (handle) and what % of the bets (tickets) are on each side. BookWatch reads them Saturday and Sunday at 8 AM Mountain, about an hour before every kickoff, and every few hours in between.</span></li>
+    <li><b>Find the money side</b><span class="dim">The side of the point spread with the bigger share of dollars is the "money side." The other side is the "book's side."</span></li>
+    <li><b>Turn percentages into dollars</b><span class="dim">About $${(C.avg_sunday_game_handle/1e6).toFixed(0)}M is bet at legal US books on a typical Sunday-afternoon game and about ${C.primetime_mult}× that in prime time. Roughly ${C.spread_share*100}% of that is straight spread bets. With the money split, that estimates what the books lose if the money side covers:<br><code>loss = money% × handle × payout − (100% − money%) × handle</code></span></li>
+    <li><b>Color the game</b><span class="dim">
+      <span class="dot g"></span><b style="display:inline">Green</b>: books lose $${C.green_loss/1e6}M+ if the money side covers, or ${C.green_pct}%+ of the money is on one side. The lean is the book's side.<br>
+      <span class="dot y"></span><b style="display:inline">Yellow</b>: $${C.yellow_loss/1e6}M+ or ${C.yellow_pct}%+. One push of late money from green. Each card shows how much more money it needs.<br>
+      <span class="dot r"></span><b style="display:inline">Red</b>: neither. No lean.</span></li>
+    <li><b>Grade it honestly</b><span class="dim">Each game is graded on its last reading before kickoff, against that reading's spread. Results update automatically after every game.</span></li>
+  </ol></div>
+  <div class="foot">Data: DraftKings Network public betting splits (all DraftKings states combined), ESPN and nflverse scores. Spread only: the moneyline and total are shown for context but aren't part of the model. Built by Dillon Hardy · <a href="https://github.com/${REPO}/tree/main/bookwatch">source code</a></div>`;
+}
+
+// ---------------------------------------------------------------- BOARD
+function bar(v, c){ return `<div class="bar"><div style="width:${v}%;background:${c}"></div></div>`; }
+function teamRow(g, side){
+  const r = g.latest, sp = r.sp && r.sp[side], ml = r.ml && r.ml[side], M = g.model;
+  const isMoney = M && M.money_side === side, isBook = M && M.lean === side && M.status === "green";
+  return `<div class="team">
+    <div class="tn">${esc(g[side])}${side === "home" ? '<span class="dim small">home</span>' : ""}
+      ${isMoney ? '<span class="tag">Money side</span>' : ""}${isBook ? '<span class="tag bk">Lean</span>' : ""}</div>
+    <div class="num">${sp ? line(sp[0]) + ` <span class="dim small">(${odds(sp[1])})</span>` : ""}</div>
+    ${sp ? `<div class="bars"><span>Money</span>${bar(sp[2], "var(--money)")}<span class="pct">${sp[2]}%</span>
+      <span>Tickets</span>${bar(sp[3], "var(--tix)")}<span class="pct">${sp[3]}%</span></div>` : ""}
+    ${ml ? `<div class="bars" style="margin-top:2px"><span>ML ${odds(ml[0])}</span><div></div><span class="pct" style="color:var(--dim)">${ml[1]}%</span></div>` : ""}
+  </div>`;
+}
+function meter(M){
+  // map money% (50-100) onto the bar so red/yellow/green line up with the cutoffs: green starts at M.green_at_pct
+  const g = Math.max(52, Math.min(M.green_at_pct, 80)), y = Math.max(51, Math.min(M.yellow_at_pct ?? 70, g - 1));
+  const pos = p => p <= y ? (p - 50) / Math.max(1, y - 50) * 50 : p <= g ? 50 + (p - y) / Math.max(1, g - y) * 20 : 70 + Math.min(1, (p - g) / Math.max(1, 100 - g)) * 30;
+  return `<div class="meter"><div class="track"><div class="pin" style="left:calc(${Math.max(0, Math.min(100, pos(M.money_pct)))}% - 2px)"></div></div>
+    <div class="lab"><span>50%</span><span>yellow ${y}%</span><span>green ${g}%</span><span>100%</span></div></div>`;
+}
+function verdict(g){
+  const M = g.model; if (!M) return "";
+  const money = nick(g[M.money_side]), lean = nick(g[M.lean]);
+  const sp = g.latest.sp[M.lean];
+  const early = g.early ? " <span class=\"dim\">(early read)</span>" : "";
+  if (M.status === "green") return `<div class="verdict"><b>Lean: ${esc(lean)} ${line(sp[0])}.</b>${early} ${M.money_pct}% of the spread money is on the ${esc(money)}; books lose about <b>${usd(M.book_loss)}</b> if the ${esc(money)} cover.</div>`;
+  if (M.status === "yellow") return `<div class="verdict">Close.${early} ${M.money_pct}% of the money is on the ${esc(money)}; <b>${M.points_to_green} more point${M.points_to_green === 1 ? "" : "s"}</b> (to ${M.green_at_pct}%) turns this green. Books would lose ${usd(M.book_loss)} right now.</div>`;
+  return `<div class="verdict dim">Not close.${early} ${M.money_pct}% of the money is on the ${esc(money)}; green needs ${M.green_at_pct}%.</div>`;
+}
+function card(g){
+  const M = g.model, st = M ? M.status : "red";
+  const S = g.sat_model;
+  const satTxt = S ? `<div class="small dim" style="margin-top:4px">Saturday 8 AM: ${S.status} (${S.money_pct}% on ${esc(nick(g[S.money_side]))}) → now ${st}</div>` : "";
+  const ml = g.ml_result;
+  return `<div class="card ${st}">
+    <div class="ch"><span>${kick(g.kickoff)}${M && M.primetime ? " · prime time" : ""}${g.started ? " · <b>in progress</b>" : ""}</span><span class="badge ${st}">${g.early ? "early " : ""}${st}</span></div>
+    <div class="match">${esc(nick(g.away))} @ ${esc(nick(g.home))}</div>
+    ${verdict(g)}${M ? meter(M) : ""}
+    ${teamRow(g, "away")}${teamRow(g, "home")}
+    ${M ? `<div style="margin-top:6px;border-top:1px solid var(--line);padding-top:6px">
+      <div class="money"><span class="dim">Spread: est. ${usd(M.book_result.handle)} bet</span><span></span></div>
+      <div class="money"><span>If ${esc(nick(g.away))} cover</span><span class="${M.book_result.away < 0 ? "neg" : "pos"}">Books ${signed(M.book_result.away)}</span></div>
+      <div class="money"><span>If ${esc(nick(g.home))} cover</span><span class="${M.book_result.home < 0 ? "neg" : "pos"}">Books ${signed(M.book_result.home)}</span></div></div>` : ""}
+    ${satTxt}
+    ${g.early ? `<div class="small dim" style="margin-top:4px">Early read: money keeps coming in all week. The color that counts is the last one before kickoff.</div>` : ""}
+    <details><summary>Moneyline, total and movement</summary>
+      <table>
+      ${g.latest.ml ? `<tr><td colspan="3" class="dim">Moneyline${ml ? ` · est. ${usd(ml.handle)} bet` : ""}</td></tr>` + ["away","home"].map(s => g.latest.ml[s] ? `<tr><td>${esc(nick(g[s]))} ${odds(g.latest.ml[s][0])}</td><td class="n">${g.latest.ml[s][1]}% $ · ${g.latest.ml[s][2]}% bets</td><td class="n ${ml && ml[s] < 0 ? "bad" : "good"}">${ml ? "Books " + signed(ml[s]) : ""}</td></tr>` : "").join("") : ""}
+      ${g.latest.tot ? `<tr><td colspan="3" class="dim">Total</td></tr>` + ["over","under"].map(s => g.latest.tot[s] ? `<tr><td>${s === "over" ? "Over" : "Under"} ${g.latest.tot[s][0]}</td><td class="n">${g.latest.tot[s][2]}% $ · ${g.latest.tot[s][3]}% bets</td><td></td></tr>` : "").join("") : ""}
+      ${M && g.first && g.first.sp ? `<tr><td colspan="3" class="dim">First read ${when(g.first.t)}: ${esc(nick(g[M.money_side]))} ${line(g.first.sp[M.money_side][0])} with ${g.first.sp[M.money_side][2]}% of the money</td></tr>` : ""}
+      </table>
+    </details>
+    <div class="small dim" style="margin-top:4px">Updated ${ago(g.read_at)}</div>
+  </div>`;
+}
+function board(){
+  const games = B.games.filter(g => g.model);
+  let h = `<div id="updm">${status()}</div>`;
+  if (B.meta.last_error && B.meta.last_error.slice(0,19) > (B.meta.last_pull || "")) h += `<div class="msg" style="border-color:var(--red);margin-bottom:10px">Last pull failed; showing the previous numbers.</div>`;
+  if (!games.length) return h + `<div class="msg">No upcoming games with numbers yet. DraftKings posts splits during the week; check back soon.</div>`;
+  const n = s => games.filter(g => g.model.status === s).length;
+  h += `<div class="chips">${[["all",`All ${games.length}`],["green",`Green ${n("green")}`],["yellow",`Yellow ${n("yellow")}`],["red",`Red ${n("red")}`]].map(([k,l]) => `<button class="chip ${filter===k?"on":""}" onclick="filter='${k}';render()">${k !== "all" ? `<span class="dot ${k[0]}"></span>` : ""}${l}</button>`).join("")}</div>`;
+  const list = games.filter(g => filter === "all" || g.model.status === filter);
+  if (!list.length) return h + `<div class="msg">No ${filter} games right now.</div>`;
+  let day = null, open = false;
+  for (const g of list){
+    const d = dayName(g.kickoff);
+    if (d !== day){ if (open) h += "</div>"; h += `<div class="day">${d}</div><div class="grid">`; day = d; open = true; }
+    h += card(g);
+  }
+  return h + (open ? "</div>" : "") + `<div class="foot">Green = books lose $${B.meta.config.green_loss/1e6}M+ or ${B.meta.config.green_pct}%+ of the money on one side. Yellow = $${B.meta.config.yellow_loss/1e6}M+ or ${B.meta.config.yellow_pct}%+. The meter shows the money side's % of the money against where green starts for that game (bigger games turn green sooner). Dollar figures are estimates for all legal US books, using DraftKings' split.</div>`;
+}
+
+// ---------------------------------------------------------------- RESULTS
+function results(){
+  const S = REC.season;
+  const row = (k, t) => `<tr><td style="white-space:nowrap"><span class="dot ${k[0]}"></span>${k[0].toUpperCase() + k.slice(1)}</td><td class="n">${t.book}-${t.money}</td><td class="n ${t.pct > 52.4 ? "good" : "bad"}">${t.pct ?? "–"}%</td><td class="n ${t.units >= 0 ? "good" : "bad"}">${t.units >= 0 ? "+" : ""}${t.units}</td></tr>`;
+  const tbl = (T, title, note) => `<div class="panel"><h3 style="margin:0 0 4px">${title}</h3><p class="small dim">${note}</p>${["green","yellow","red"].some(k => T[k].games) ? `<table><tr><th>Color</th><th class="n">Books–Money</th><th class="n">Books %</th><th class="n">Units*</th></tr>${["green","yellow","red"].map(k => row(k, T[k])).join("")}</table>` : `<p class="dim" style="margin:0">No games graded yet. The first live games are graded a few hours after they end.</p>`}</div>`;
+  let h = tbl(S, "Whole season", "Backtest weeks plus live games.") + tbl(REC.live, "Live since launch", `Games graded after BookWatch went live (${when(REC.launched)}).`);
+  if (REC.weeks.length) h += `<div class="panel"><h3 style="margin:0 0 6px">Green games by week</h3><table><tr><th>Week of</th><th class="n">Books-Money</th></tr>${REC.weeks.slice().reverse().map(w => `<tr><td>${new Date(w.week_of + "T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}</td><td class="n">${w.book}-${w.money}</td></tr>`).join("")}</table></div>`;
+  h += `<div class="panel"><h3 style="margin:0 0 6px">Every graded game</h3><table><tr><th>Game</th><th>Color</th><th>Money side</th><th>Result</th></tr>
+  ${REC.games.slice(0, 150).map(r => `<tr><td>${esc(nick(r.away))} @ ${esc(nick(r.home))}<div class="small dim">${dayName(r.kickoff)} · ${r.score[0]}-${r.score[1]}${r.live ? " · live" : ""}</div></td>
+    <td><span class="badge ${r.status}">${r.status}</span></td>
+    <td>${esc(nick(r[r.money_side]))} ${line(r.line)}<div class="small dim">${r.money_pct}% · risk ${usd(r.book_loss)}</div></td>
+    <td class="${r.result === "book" ? "good" : r.result === "money" ? "bad" : ""}">${r.result === "book" ? "Books won" : r.result === "money" ? "Money won" : "Push"}</td></tr>`).join("")}</table>
+  <p class="small dim" style="margin-top:8px">*Units = profit betting 1 unit on the book's side at −110 in every game of that color. Only green games are leans; yellow and red are shown for comparison.</p></div>`;
+  return h;
+}
+
+// ---------------------------------------------------------------- RESEARCH
+function research(){
+  const R = RES;
+  const scan = rows => `<table><tr><th>Books' est. loss</th><th class="n">Games</th><th class="n">Money side</th><th class="n">Books won</th></tr>${rows.filter(r => r.threshold >= 2e6).map(r => `<tr><td>$${r.threshold/1e6}M or more</td><td class="n">${r.games}</td><td class="n">${r.record}</td><td class="n ${r.books_won_pct > 55 ? "good" : ""}">${r.books_won_pct}%</td></tr>`).join("")}</table>`;
+  const band = rows => `<table><tr><th>Money on one side</th><th class="n">Games</th><th class="n">Won game</th><th class="n">Odds said</th><th class="n">ATS</th></tr>${rows.map(r => `<tr><td>${r.band}</td><td class="n">${r.games}</td><td class="n">${r.su_pct}%</td><td class="n">${r.su_expected}%</td><td class="n">${r.ats}</td></tr>`).join("")}</table>`;
+  return `
+  <h1>What we tested</h1>
+  <p class="dim">The question: when the public piles money onto one side, do the books come out ahead more than chance would allow? Everything below uses 2026 Weeks 1-12 (106 graded spreads) plus three seasons of results.</p>
+
+  <div class="panel"><h3 style="margin:0 0 4px">1. Dollars at risk: the model's core</h3>
+  <p class="small dim">Last DraftKings reading before kickoff, turned into estimated book loss. Luck check: p = ${R.exposure_close_p} (about 1 in 7).</p>${scan(R.exposure_close)}
+  <p class="small dim" style="margin-top:8px">The same test on Saturday-morning readings was close to a coin flip (p = ${R.exposure_sat_p}). The money that comes in late is what lined up with results.</p></div>
+
+  <div class="panel"><h3 style="margin:0 0 4px">2. Combining data points (the search)</h3>
+  <p>We tested <b>${R.combos_tested.toLocaleString()}</b> combinations of up to three of ${R.conditions} data points: money %, ticket %, the gap between them, dollars at risk, prime time, divisional games, favorite or underdog, home or road, line movement, late money, multi-book agreement, spread size and rest days, on spreads and totals.</p>
+  <p>Some combinations looked great on the full season (best: ${R.top_full[0].books_win}-${R.top_full[0].n - R.top_full[0].books_win}, ${R.top_full[0].pct}%). But when we found patterns on Weeks 1-8 and checked them on Weeks 9-12, they collapsed:</p>
+  <table><tr><th>Pattern found in Weeks 1-8</th><th class="n">Weeks 1-8</th><th class="n">Weeks 9-12</th></tr>${R.walk.map(w => `<tr><td>${esc(w.rule.join(" + "))}</td><td class="n good">${w.train} (${w.train_pct}%)</td><td class="n bad">${w.test} (${w.test_pct}%)</td></tr>`).join("")}</table>
+  <p class="small dim" style="margin-top:8px">With outcomes shuffled at random, the same search typically finds a "best pattern" at least as strong as the real one (p ≈ ${R.perm.p}). With one season of data, stacking filters finds noise, so BookWatch uses only the two simple rules that also have outside support: dollars at risk, and VSiN's three-season finding that 77%+ of the money on big favorites went 13-25.</p></div>
+
+  <div class="panel"><h3 style="margin:0 0 4px">3. Money share alone</h3><p class="small dim">DraftKings spread money %, last read before kickoff, 2026. "Won game" vs. "Odds said" is straight-up.</p>${band(R.dk_spread_money)}</div>
+
+  <div class="panel"><h3 style="margin:0 0 4px">4. Favorites vs. their odds, 2024-2026</h3><p class="small dim">742 games. Favorites usually draw most of the moneyline money; they won about as often as the odds said they would.</p>
+  <table><tr><th>Favorite's win chance</th><th class="n">Games</th><th class="n">Won</th><th class="n">Odds said</th></tr>${R.favorites.map(r => `<tr><td>${r.band}</td><td class="n">${r.games}</td><td class="n">${r.actual}%</td><td class="n">${r.expected}%</td></tr>`).join("")}</table></div>
+
+  <div class="panel"><h3 style="margin:0 0 4px">5. Other evidence</h3><table>${R.vsin.map(v => `<tr><td>${esc(v[0])}</td><td class="n">${esc(v[1])}</td></tr>`).join("")}</table>
+  <p class="small dim" style="margin-top:8px">Books do lose big games: DraftKings said bettor-friendly results in a handful of NFL games cost it more than $300M in September-October 2025.</p></div>
+
+  <div class="panel"><h3 style="margin:0 0 4px">How the dollars are estimated</h3><ul style="margin:6px 0 0;padding-left:18px">${R.assumptions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>
+  <div class="panel"><h3 style="margin:0 0 4px">Sources</h3><ul style="margin:6px 0 0;padding-left:18px">${R.sources.map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join("")}</ul></div>`;
+}
+
+function render(){
+  if (!B || !REC || !RES) return;
+  $("#main").innerHTML = tab === "board" ? board() : tab === "results" ? results() : tab === "research" ? research() : home();
+}
+loadAll();
+setInterval(() => loadAll(), 10 * 60 * 1000);
+</script>
+</body>
+</html>

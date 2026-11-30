@@ -1,0 +1,570 @@
+{
+ "updated": "2026-11-29",
+ "combos_tested": 23547,
+ "conditions": 39,
+ "top_full": [
+  {
+   "market": "spread",
+   "rule": [
+    "money-bets>=10",
+    "not primetime",
+    "spread under 4"
+   ],
+   "n": 17,
+   "books_win": 13,
+   "pct": 76.5,
+   "lb": 61.4
+  },
+  {
+   "market": "spread",
+   "rule": [
+    "money-bets>=10",
+    "money on home",
+    "spread under 4"
+   ],
+   "n": 17,
+   "books_win": 13,
+   "pct": 76.5,
+   "lb": 61.4
+  },
+  {
+   "market": "spread",
+   "rule": [
+    "money>=70%",
+    "money side less rest"
+   ],
+   "n": 16,
+   "books_win": 12,
+   "pct": 75.0,
+   "lb": 59.3
+  },
+  {
+   "market": "spread",
+   "rule": [
+    "money-bets>=10",
+    "spread under 4"
+   ],
+   "n": 19,
+   "books_win": 14,
+   "pct": 73.7,
+   "lb": 59.3
+  },
+  {
+   "market": "spread",
+   "rule": [
+    "money>=60%",
+    "money on home",
+    "spread under 4"
+   ],
+   "n": 22,
+   "books_win": 16,
+   "pct": 72.7,
+   "lb": 59.3
+  },
+  {
+   "market": "spread",
+   "rule": [
+    "money>=70%",
+    "bets>=50%",
+    "money side less rest"
+   ],
+   "n": 16,
+   "books_win": 12,
+   "pct": 75.0,
+   "lb": 59.3
+  }
+ ],
+ "walk": [
+  {
+   "rule": [
+    "line unchanged",
+    "money % rose 10+ since open"
+   ],
+   "market": "spread",
+   "train": "9-1",
+   "train_pct": 90.0,
+   "test": "2-7",
+   "test_pct": 22.2
+  },
+  {
+   "rule": [
+    "money>=60%",
+    "bets>=50%",
+    "money % rose 10+ since open"
+   ],
+   "market": "spread",
+   "train": "9-1",
+   "train_pct": 90.0,
+   "test": "2-9",
+   "test_pct": 18.2
+  },
+  {
+   "rule": [
+    "money>=60%",
+    "exposure>=$4M",
+    "money % rose 10+ since open"
+   ],
+   "market": "spread",
+   "train": "9-1",
+   "train_pct": 90.0,
+   "test": "2-9",
+   "test_pct": 18.2
+  },
+  {
+   "rule": [
+    "money>=65%",
+    "exposure>=$4M",
+    "money % rose 10+ since open"
+   ],
+   "market": "spread",
+   "train": "9-1",
+   "train_pct": 90.0,
+   "test": "2-8",
+   "test_pct": 20.0
+  },
+  {
+   "rule": [
+    "money>=60%",
+    "money % rose 10+ since open"
+   ],
+   "market": "spread",
+   "train": "11-2",
+   "train_pct": 84.6,
+   "test": "2-10",
+   "test_pct": 16.7
+  },
+  {
+   "rule": [
+    "money>=65%",
+    "exposure>=$6M"
+   ],
+   "market": "spread",
+   "train": "10-2",
+   "train_pct": 83.3,
+   "test": "11-10",
+   "test_pct": 52.4
+  },
+  {
+   "rule": [
+    "money>=60%",
+    "exposure>=$2M",
+    "money % rose 10+ since open"
+   ],
+   "market": "spread",
+   "train": "10-2",
+   "train_pct": 83.3,
+   "test": "2-10",
+   "test_pct": 16.7
+  },
+  {
+   "rule": [
+    "money>=60%",
+    "money on favorite",
+    "money % rose 10+ since open"
+   ],
+   "market": "spread",
+   "train": "10-2",
+   "train_pct": 83.3,
+   "test": "2-9",
+   "test_pct": 18.2
+  }
+ ],
+ "perm": {
+  "observed_best": 64.9,
+  "shuffled_median": 70.9,
+  "p": 0.8
+ },
+ "exposure_close": [
+  {
+   "threshold": 0.0,
+   "games": 100,
+   "record": "51-49",
+   "cover_pct": 51.0,
+   "books_won_pct": 49.0
+  },
+  {
+   "threshold": 1000000.0,
+   "games": 90,
+   "record": "45-45",
+   "cover_pct": 50.0,
+   "books_won_pct": 50.0
+  },
+  {
+   "threshold": 2000000.0,
+   "games": 83,
+   "record": "44-39",
+   "cover_pct": 53.0,
+   "books_won_pct": 47.0
+  },
+  {
+   "threshold": 3000000.0,
+   "games": 74,
+   "record": "39-35",
+   "cover_pct": 52.7,
+   "books_won_pct": 47.3
+  },
+  {
+   "threshold": 4000000.0,
+   "games": 58,
+   "record": "27-31",
+   "cover_pct": 46.6,
+   "books_won_pct": 53.4
+  },
+  {
+   "threshold": 5000000.0,
+   "games": 49,
+   "record": "21-28",
+   "cover_pct": 42.9,
+   "books_won_pct": 57.1
+  },
+  {
+   "threshold": 6000000.0,
+   "games": 37,
+   "record": "15-22",
+   "cover_pct": 40.5,
+   "books_won_pct": 59.5
+  },
+  {
+   "threshold": 7000000.0,
+   "games": 25,
+   "record": "9-16",
+   "cover_pct": 36.0,
+   "books_won_pct": 64.0
+  },
+  {
+   "threshold": 8000000.0,
+   "games": 21,
+   "record": "7-14",
+   "cover_pct": 33.3,
+   "books_won_pct": 66.7
+  },
+  {
+   "threshold": 10000000.0,
+   "games": 12,
+   "record": "5-7",
+   "cover_pct": 41.7,
+   "books_won_pct": 58.3
+  },
+  {
+   "threshold": 12000000.0,
+   "games": 8,
+   "record": "2-6",
+   "cover_pct": 25.0,
+   "books_won_pct": 75.0
+  }
+ ],
+ "exposure_close_p": 0.144,
+ "exposure_sat": [
+  {
+   "threshold": 0.0,
+   "games": 89,
+   "record": "48-41",
+   "cover_pct": 53.9,
+   "books_won_pct": 46.1
+  },
+  {
+   "threshold": 1000000.0,
+   "games": 78,
+   "record": "42-36",
+   "cover_pct": 53.8,
+   "books_won_pct": 46.2
+  },
+  {
+   "threshold": 2000000.0,
+   "games": 71,
+   "record": "38-33",
+   "cover_pct": 53.5,
+   "books_won_pct": 46.5
+  },
+  {
+   "threshold": 3000000.0,
+   "games": 62,
+   "record": "32-30",
+   "cover_pct": 51.6,
+   "books_won_pct": 48.4
+  },
+  {
+   "threshold": 4000000.0,
+   "games": 52,
+   "record": "27-25",
+   "cover_pct": 51.9,
+   "books_won_pct": 48.1
+  },
+  {
+   "threshold": 5000000.0,
+   "games": 44,
+   "record": "21-23",
+   "cover_pct": 47.7,
+   "books_won_pct": 52.3
+  },
+  {
+   "threshold": 6000000.0,
+   "games": 40,
+   "record": "19-21",
+   "cover_pct": 47.5,
+   "books_won_pct": 52.5
+  },
+  {
+   "threshold": 7000000.0,
+   "games": 29,
+   "record": "13-16",
+   "cover_pct": 44.8,
+   "books_won_pct": 55.2
+  },
+  {
+   "threshold": 8000000.0,
+   "games": 26,
+   "record": "12-14",
+   "cover_pct": 46.2,
+   "books_won_pct": 53.8
+  },
+  {
+   "threshold": 10000000.0,
+   "games": 13,
+   "record": "6-7",
+   "cover_pct": 46.2,
+   "books_won_pct": 53.8
+  }
+ ],
+ "exposure_sat_p": 0.278,
+ "favorites": [
+  {
+   "band": "50-60%",
+   "games": 254,
+   "fav_wins": 148,
+   "actual": 58.3,
+   "expected": 55.8,
+   "fav_roi": -0.2
+  },
+  {
+   "band": "60-70%",
+   "games": 232,
+   "fav_wins": 157,
+   "actual": 67.7,
+   "expected": 64.8,
+   "fav_roi": 0.2
+  },
+  {
+   "band": "70-80%",
+   "games": 180,
+   "fav_wins": 135,
+   "actual": 75.0,
+   "expected": 74.7,
+   "fav_roi": -3.3
+  },
+  {
+   "band": "80-100%",
+   "games": 76,
+   "fav_wins": 68,
+   "actual": 89.5,
+   "expected": 84.9,
+   "fav_roi": 0.9
+  },
+  {
+   "band": "50-100%",
+   "games": 742,
+   "fav_wins": 508,
+   "actual": 68.5,
+   "expected": 66.2,
+   "fav_roi": -0.7
+  }
+ ],
+ "dk_spread_money": [
+  {
+   "games": 29,
+   "su_wins": 16,
+   "su_pct": 55.2,
+   "su_expected": 50.6,
+   "ats": "15-14",
+   "ats_pct": 51.7,
+   "ml_roi": 7.0,
+   "books_won_ats_pct": 48.3,
+   "band": "50-60%"
+  },
+  {
+   "games": 34,
+   "su_wins": 24,
+   "su_pct": 70.6,
+   "su_expected": 61.8,
+   "ats": "21-12",
+   "ats_pct": 63.6,
+   "ml_roi": 5.1,
+   "books_won_ats_pct": 36.4,
+   "band": "60-70%"
+  },
+  {
+   "games": 31,
+   "su_wins": 19,
+   "su_pct": 61.3,
+   "su_expected": 67.4,
+   "ats": "14-16",
+   "ats_pct": 46.7,
+   "ml_roi": -16.1,
+   "books_won_ats_pct": 53.3,
+   "band": "70-80%"
+  },
+  {
+   "games": 14,
+   "su_wins": 10,
+   "su_pct": 71.4,
+   "su_expected": 69.9,
+   "ats": "4-10",
+   "ats_pct": 28.6,
+   "ml_roi": -4.3,
+   "books_won_ats_pct": 71.4,
+   "band": "80-100%"
+  },
+  {
+   "games": 45,
+   "su_wins": 29,
+   "su_pct": 64.4,
+   "su_expected": 68.2,
+   "ats": "18-26",
+   "ats_pct": 40.9,
+   "ml_roi": -12.4,
+   "books_won_ats_pct": 59.1,
+   "band": "70-100%"
+  },
+  {
+   "games": 108,
+   "su_wins": 69,
+   "su_pct": 63.9,
+   "su_expected": 61.4,
+   "ats": "54-52",
+   "ats_pct": 50.9,
+   "ml_roi": -1.7,
+   "books_won_ats_pct": 49.1,
+   "band": "50-100%"
+  }
+ ],
+ "multi_book": [
+  {
+   "games": 45,
+   "su_wins": 21,
+   "su_pct": 46.7,
+   "su_expected": 54.5,
+   "ats": "22-23",
+   "ats_pct": 48.9,
+   "ml_roi": -24.3,
+   "books_won_ats_pct": 51.1,
+   "band": "50-60%"
+  },
+  {
+   "games": 27,
+   "su_wins": 17,
+   "su_pct": 63.0,
+   "su_expected": 59.3,
+   "ats": "13-13",
+   "ats_pct": 50.0,
+   "ml_roi": -7.1,
+   "books_won_ats_pct": 50.0,
+   "band": "60-70%"
+  },
+  {
+   "games": 22,
+   "su_wins": 15,
+   "su_pct": 68.2,
+   "su_expected": 61.5,
+   "ats": "12-10",
+   "ats_pct": 54.5,
+   "ml_roi": 11.2,
+   "books_won_ats_pct": 45.5,
+   "band": "70-80%"
+  },
+  {
+   "games": 13,
+   "su_wins": 11,
+   "su_pct": 84.6,
+   "su_expected": 72.5,
+   "ats": "8-4",
+   "ats_pct": 66.7,
+   "ml_roi": 15.0,
+   "books_won_ats_pct": 33.3,
+   "band": "80-100%"
+  },
+  {
+   "games": 35,
+   "su_wins": 26,
+   "su_pct": 74.3,
+   "su_expected": 65.6,
+   "ats": "20-14",
+   "ats_pct": 58.8,
+   "ml_roi": 12.6,
+   "books_won_ats_pct": 41.2,
+   "band": "70-100%"
+  },
+  {
+   "games": 107,
+   "su_wins": 64,
+   "su_pct": 59.8,
+   "su_expected": 59.4,
+   "ats": "55-50",
+   "ats_pct": 52.4,
+   "ml_roi": -7.9,
+   "books_won_ats_pct": 47.6,
+   "band": "50-100%"
+  }
+ ],
+ "vsin": [
+  [
+   "77%+ of handle on a favorite of 6.5+ points",
+   "13-25 ATS (34.2%) for the money side"
+  ],
+  [
+   "Handle majority in divisional games (2022-25)",
+   "214-252 ATS (45.9%)"
+  ],
+  [
+   "74%+ of handle on the Over (2023-24)",
+   "84-107 (43.9%)"
+  ],
+  [
+   "Handle majority on a road side, 68%+",
+   "70-50 ATS (58.3%): the money side won"
+  ],
+  [
+   "Handle majority in non-conference games (2023-25)",
+   "121-102 ATS (54.3%): the money side won"
+  ]
+ ],
+ "assumptions": [
+  "2026 legal NFL handle: $29.5B (AGA estimate). Minus Super Bowl ($1.76B, AGA), other playoff games (~$3B, assumed) and futures/preseason (~$1.5B, assumed) leaves ~$23.2B for regular-season games.",
+  "Prime-time games (Thursday, Monday, Sunday night, holidays) draw about 3x a Sunday-afternoon game, per ESPN BET. That works out to about $59M per Sunday-afternoon game and $177M per prime-time game.",
+  "About 25% of a game's handle is on the straight spread and 15% on the moneyline (assumed: parlays and props take the rest).",
+  "DraftKings' money split is assumed to match the rest of the market. Parlays aren't counted: books don't publish parlay exposure, and on many Sundays it's the bigger risk."
+ ],
+ "sources": [
+  [
+   "AGA: $29.5B legal NFL wagering estimate for 2026",
+   "https://www.americangaming.org/aga-estimates-29-5-billion-in-legal-nfl-wagering-flat-year-over-year-growth-as-backdoor-sports-betting-on-prediction-markets-explodes/"
+  ],
+  [
+   "AGA: $1.76B Super Bowl LX estimate",
+   "https://americangaming.org/americans-to-legally-wager-estimated-1-76-billion-on-super-bowl-lx"
+  ],
+  [
+   "ESPN: prime-time games draw nearly triple the handle",
+   "https://africa.espn.com/espn/betting/story/_/id/41290993/2024-nfl-season-island-game-betting-odds-stats-action"
+  ],
+  [
+   "DraftKings Q3 2025: $300M+ hit from a handful of NFL games",
+   "https://finviz.com/news/223811/dkng-q3-deep-dive-sports-outcomes-product-initiatives-and-prediction-market-expansion"
+  ],
+  [
+   "VSiN: DraftKings betting splits systems for 2026",
+   "https://vsin.com/nfl/nfl-betting-splits-systems-update-for-the-2026-season/"
+  ],
+  [
+   "DraftKings Network betting splits (live data)",
+   "https://dknetwork.draftkings.com/draftkings-sportsbook-betting-splits/"
+  ],
+  [
+   "nflverse game results and closing lines",
+   "https://github.com/nflverse/nfldata"
+  ],
+  [
+   "line-room: 2026 DraftKings split history",
+   "https://github.com/webberleyjake-droid/line-room"
+  ]
+ ]
+}
